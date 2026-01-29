@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Data
+*.csv
+*.xlsx
+*.xls
+!data/ecommerce_sales_data.csv
+
+# Models
+models/*.pkl
+models/*.joblib
+!models/.gitkeep
+
+# Outputs
+outputs/plots/**/*
+outputs/reports/**/*
+outputs/predictions/**/*
+!outputs/plots/.gitkeep
+!outputs/reports/.gitkeep
+!outputs/predictions/.gitkeep
+
+# Logs
+logs/*.log
+!logs/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+
+# Test coverage
+htmlcov/
+.coverage
+.pytest_cache/

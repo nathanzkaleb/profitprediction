@@ -1,54 +1,39 @@
 # E-commerce Profit Prediction Pipeline
 
-A complete end-to-end machine learning pipeline for predicting e-commerce profits using regression models.
+An end-to-end machine learning pipeline for predicting e-commerce profits using regression models.
 
-## 📋 Table of Contents
+## Table of Contents
 
 - [Overview](#overview)
-- [Features](#features)
 - [Project Structure](#project-structure)
 - [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Pipeline Steps](#pipeline-steps)
+- [Usage](#usage)
+- [Pipeline Components](#pipeline-components)
 - [Configuration](#configuration)
-- [Usage Examples](#usage-examples)
 - [Model Performance](#model-performance)
-- [Contributing](#contributing)
 
-## 🎯 Overview
+## Overview
 
-This project implements a comprehensive ML pipeline for predicting e-commerce profits based on historical sales data. The pipeline includes:
+This project implements a machine learning pipeline for predicting e-commerce profits based on historical sales data. The pipeline includes data preprocessing, feature engineering, model training with hyperparameter tuning, evaluation, and prediction capabilities.
 
-- Automated data ingestion and validation
-- Advanced feature engineering
-- Multiple regression models (Linear, Ridge, Lasso, Random Forest, XGBoost, LightGBM, CatBoost)
-- Hyperparameter tuning
-- Comprehensive model evaluation and visualization
-- Production-ready prediction interface
+### Key Components
 
-## ✨ Features
+- Data ingestion and validation
+- Feature engineering with 30+ derived features
+- Multiple regression models including Linear Regression, Ridge, Lasso, Random Forest, XGBoost, LightGBM, and CatBoost
+- Automated hyperparameter tuning using GridSearchCV and RandomizedSearchCV
+- Model evaluation with multiple metrics and visualizations
+- Prediction interface for new data
 
-- **Complete Pipeline**: From raw data to predictions
-- **Multiple Models**: 7 different regression models
-- **Hyperparameter Tuning**: Automated GridSearch/RandomizedSearch
-- **Feature Engineering**: Date features, interaction features, aggregated statistics
-- **Visualization**: Actual vs Predicted, Residuals, Feature Importance, Model Comparison
-- **Production Ready**: Easy to deploy and use for predictions
-- **Configurable**: YAML-based configuration for easy customization
-- **Logging**: Comprehensive logging for debugging and monitoring
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 ecommerce_profit_prediction/
-│
 ├── config/
 │   └── config.yaml                 # Pipeline configuration
-│
 ├── data/
 │   ├── ecommerce_sales_data.csv   # Raw data
 │   └── processed/                  # Processed data splits
-│
 ├── src/
 │   ├── __init__.py
 │   ├── utils.py                    # Utility functions
@@ -58,28 +43,25 @@ ecommerce_profit_prediction/
 │   ├── model_training.py          # Model training
 │   ├── model_evaluation.py        # Model evaluation
 │   └── model_prediction.py        # Prediction interface
-│
 ├── models/                         # Saved models
 ├── outputs/
-│   ├── plots/                     # Visualization outputs
+│   ├── plots/                     # Visualizations
 │   ├── reports/                   # Performance reports
 │   └── predictions/               # Prediction results
-│
 ├── logs/                          # Pipeline logs
 ├── notebooks/                     # Jupyter notebooks
 ├── tests/                         # Unit tests
-│
 ├── main.py                        # Main pipeline orchestrator
 ├── requirements.txt               # Python dependencies
-└── README.md                      # This file
+└── README.md
 ```
 
-## 🚀 Installation
+## Installation
 
 ### Prerequisites
 
-- Python 3.8+
-- pip
+- Python 3.8 or higher
+- pip package manager
 
 ### Setup
 
@@ -100,75 +82,124 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## 🏃 Quick Start
+### macOS Additional Requirements
 
-### Run the Complete Pipeline
+XGBoost requires OpenMP on macOS:
+```bash
+brew install libomp
+```
+
+## Usage
+
+### Running the Complete Pipeline
+
+Execute the full pipeline from data ingestion to prediction:
 
 ```bash
 python main.py
 ```
 
-This will:
-1. Load and validate the data
-2. Create engineered features
-3. Preprocess the data
-4. Train all models with hyperparameter tuning
-5. Evaluate models on test set
-6. Generate visualizations and reports
-7. Save the best model
-8. Make predictions
+The pipeline will:
+1. Load and validate data
+2. Split data into train/validation/test sets
+3. Engineer features
+4. Preprocess data
+5. Train multiple models with hyperparameter tuning
+6. Evaluate models and generate visualizations
+7. Save the best model and generate predictions
+
+### Running Individual Components
+
+Use the examples script to test individual components:
+
+```bash
+python examples.py
+```
+
+This provides interactive examples for:
+- Data exploration
+- Feature engineering
+- Single model training
+- Model comparison
+- Visualization generation
 
 ### Custom Configuration
+
+Modify pipeline behavior by editing `config/config.yaml`:
 
 ```bash
 python main.py --config path/to/custom_config.yaml
 ```
 
-## 🔄 Pipeline Steps
+## Pipeline Components
 
 ### 1. Data Ingestion
-- Loads CSV data
-- Validates schema and data quality
-- Splits into train/validation/test sets (70%/10%/20%)
+
+The data ingestion module (`src/data_ingestion.py`) handles:
+- Loading CSV data with validation
+- Schema verification and data quality checks
+- Train/validation/test splitting (70%/10%/20% by default)
 
 ### 2. Feature Engineering
-- **Date Features**: Year, month, day, day of week, quarter, is_weekend, etc.
-- **Interaction Features**: Price per unit, profit margin, profit per unit
-- **Aggregated Features**: Product/Category/Region-level statistics
-- **Categorical Encoding**: Sales volume categories, quantity categories
+
+The feature engineering module (`src/feature_engineering.py`) creates:
+
+**Date Features**: Year, month, day, day of week, quarter, weekend indicator, month/quarter start/end flags
+
+**Interaction Features**: Price per unit, profit margin, profit per unit, sales volume categories, quantity categories
+
+**Aggregated Features**: Product-level, category-level, and region-level statistics including averages and standard deviations
 
 ### 3. Data Preprocessing
-- **Missing Value Handling**: Imputation with median/mode
-- **Outlier Treatment**: IQR or Z-score based capping
-- **Encoding**: One-hot or label encoding for categorical features
-- **Scaling**: StandardScaler, MinMaxScaler, or RobustScaler
+
+The preprocessing module (`src/data_preprocessing.py`) performs:
+- Missing value imputation
+- Outlier handling using IQR or Z-score methods
+- Categorical encoding (one-hot or label encoding)
+- Numerical scaling (standard, minmax, or robust scaling)
 
 ### 4. Model Training
-Trains the following models with hyperparameter tuning:
+
+The training module (`src/model_training.py`) includes:
+
+**Models**:
 - Linear Regression (baseline)
 - Ridge Regression
 - Lasso Regression
-- Random Forest
+- Random Forest Regressor
 - XGBoost
 - LightGBM
 - CatBoost
 
+**Training Features**:
+- Automated hyperparameter tuning
+- Cross-validation
+- Model comparison and selection
+
 ### 5. Model Evaluation
-Generates comprehensive evaluation metrics and visualizations:
-- RMSE, MAE, R², MAPE
-- Actual vs Predicted plots
-- Residual analysis
-- Feature importance
+
+The evaluation module (`src/model_evaluation.py`) generates:
+
+**Metrics**: RMSE, MAE, R², MAPE
+
+**Visualizations**:
+- Actual vs Predicted scatter plots
+- Residual analysis plots
+- Feature importance charts
+- Error distribution histograms
 - Model comparison charts
 
-### 6. Predictions
-- Load best model
-- Make predictions on new data
-- Export results with error analysis
+### 6. Prediction
 
-## ⚙️ Configuration
+The prediction module (`src/model_prediction.py`) provides:
+- Loading trained models
+- Making predictions on new data
+- Batch prediction capabilities
+- Error analysis when actual values are available
 
-Edit `config/config.yaml` to customize:
+## Configuration
+
+The pipeline is configured through `config/config.yaml`. Key configuration options include:
 
 ### Data Configuration
 ```yaml
@@ -185,7 +216,15 @@ features:
   create_date_features: true
   create_interaction_features: true
   handle_outliers: true
-  outlier_method: 'iqr'  # or 'zscore'
+  outlier_method: 'iqr'  # Options: 'iqr' or 'zscore'
+```
+
+### Preprocessing
+```yaml
+preprocessing:
+  scaling_method: 'standard'  # Options: 'standard', 'minmax', 'robust'
+  encoding_method: 'onehot'   # Options: 'onehot', 'label'
+  handle_missing: 'median'    # Options: 'mean', 'median', 'mode', 'drop'
 ```
 
 ### Model Selection
@@ -199,20 +238,28 @@ models:
       learning_rate: [0.01, 0.1]
 ```
 
-## 📊 Usage Examples
+### Hyperparameter Tuning
+```yaml
+tuning:
+  method: 'randomized'  # Options: 'grid', 'randomized'
+  cv_folds: 5
+  n_iter: 20
+  scoring: 'neg_mean_squared_error'
+```
 
-### Train Models
+## Code Examples
+
+### Training Models
 
 ```python
 from src.utils import load_config
 from main import MLPipeline
 
-# Run complete pipeline
 pipeline = MLPipeline('config/config.yaml')
 pipeline.run_complete_pipeline()
 ```
 
-### Make Predictions
+### Making Predictions
 
 ```python
 from src.model_prediction import ModelPredictor
@@ -221,26 +268,25 @@ from src.utils import load_config
 config = load_config('config/config.yaml')
 predictor = ModelPredictor(config)
 
-# Load model and preprocessors
 predictor.load_pipeline(
     'models/xgboost_model.pkl',
     preprocessor,
     feature_engineer
 )
 
-# Predict on new data
 predictions = predictor.predict_and_save(
     'data/new_data.csv',
     'outputs/predictions/results.csv'
 )
 ```
 
-### Evaluate Specific Model
+### Evaluating a Specific Model
 
 ```python
 from src.model_evaluation import ModelEvaluator
-from src.utils import load_model
+from src.utils import load_model, load_config
 
+config = load_config('config/config.yaml')
 evaluator = ModelEvaluator(config)
 model = load_model('models/xgboost_model.pkl')
 
@@ -249,9 +295,9 @@ metrics, predictions = evaluator.generate_evaluation_report(
 )
 ```
 
-## 📈 Model Performance
+## Model Performance
 
-Example results (will vary based on data):
+Performance will vary based on the specific dataset. Typical results include:
 
 | Model | RMSE | MAE | R² | MAPE |
 |-------|------|-----|-----|------|
@@ -261,60 +307,38 @@ Example results (will vary based on data):
 | CatBoost | 130.2 | 91.1 | 0.90 | 9.0% |
 | Ridge | 165.4 | 118.7 | 0.82 | 12.1% |
 
-## 🔍 Key Features Identified
+### Important Features
 
-Top features influencing profit prediction:
+The most influential features for profit prediction are typically:
 1. Sales amount
-2. Quantity
+2. Quantity ordered
 3. Price per unit
 4. Product category
-5. Region
-6. Month/Quarter
-7. Product-level average profit
+5. Geographic region
+6. Temporal features (month, quarter)
+7. Product-level statistics
 
-## 📝 Output Files
+## Output Files
 
-After running the pipeline, you'll find:
+After running the pipeline:
 
-- **Models**: `models/*.pkl` - Trained model files
-- **Plots**: `outputs/plots/` - All visualizations
-- **Reports**: `outputs/reports/` - Performance summaries
-- **Predictions**: `outputs/predictions/` - Prediction results
+- **Models**: `models/*.pkl` - Serialized model files
+- **Plots**: `outputs/plots/` - Generated visualizations
+- **Reports**: `outputs/reports/` - Performance summary CSV files
+- **Predictions**: `outputs/predictions/` - Prediction results with error analysis
 - **Logs**: `logs/` - Detailed execution logs
 
-## 🧪 Testing
+## Testing
 
 Run unit tests:
 ```bash
 python -m pytest tests/
 ```
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
+## License
 
 This project is licensed under the MIT License.
 
-## 👥 Authors
+## Contact
 
-- Your Name
-
-## 🙏 Acknowledgments
-
-- Scikit-learn for ML framework
-- XGBoost, LightGBM, CatBoost teams for gradient boosting implementations
-- The open-source community
-
-## 📧 Contact
-
-For questions or support, please open an issue or contact [your-email@example.com]
-
----
-
-**Happy Predicting! 🎯**
+For questions or issues, please open an issue in the repository.

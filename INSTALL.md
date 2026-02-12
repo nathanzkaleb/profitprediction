@@ -110,7 +110,3 @@ rm -rf ecommerce_profit_prediction
 # Remove virtual environment
 rm -rf venv
 ```
-
----
-
-**Installation complete! Ready to predict profits! 🚀**

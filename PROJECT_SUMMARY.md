@@ -1,10 +1,10 @@
 # E-commerce Profit Prediction Pipeline - Project Summary
 
-## 📦 What You've Got
+## Overview
 
 A complete, production-ready ML pipeline with **14 files** across **8 modules** implementing **7 ML models** with full automation from data to predictions.
 
-## 🎯 Core Components
+## Core Components
 
 ### 1. Configuration System (`config/config.yaml`)
 - Centralized configuration for entire pipeline
@@ -124,7 +124,7 @@ A complete, production-ready ML pipeline with **14 files** across **8 modules** 
   4. Model Comparison
   5. Visualization Generation
 
-## 📊 Data Flow
+## Data Flow
 
 ```
 Raw Data (CSV)
@@ -144,7 +144,7 @@ Best Model Selection
 Predictions (with error analysis)
 ```
 
-## 🎨 Feature Engineering Details
+## Feature Engineering Details
 
 ### Input Features (7)
 - Order Date
@@ -198,7 +198,7 @@ Models ranked by validation R² score, with full metrics for:
 - Validation performance
 - Test performance (final evaluation)
 
-## 📈 Expected Performance
+## Expected Performance
 
 Based on typical e-commerce data:
 
@@ -209,7 +209,7 @@ Based on typical e-commerce data:
 | MAE | 8-15% of avg profit |
 | MAPE | 8-15% |
 
-## 🗂️ Output Structure
+## Output Structure
 
 ```
 models/
@@ -235,36 +235,7 @@ outputs/
 logs/
 └── pipeline_[timestamp].log
 ```
-
-## 🚀 Usage Patterns
-
-### Pattern 1: Complete Automation
-```bash
-python main.py
-# Runs everything, produces all outputs
-```
-
-### Pattern 2: Experimentation
-```python
-from main import MLPipeline
-
-pipeline = MLPipeline()
-# Run individual steps
-train_df, val_df, test_df = pipeline.run_data_ingestion()
-train_fe, val_fe, test_fe = pipeline.run_feature_engineering(...)
-# ... customize as needed
-```
-
-### Pattern 3: Production Inference
-```python
-from src.model_prediction import ModelPredictor
-
-predictor = ModelPredictor(config)
-predictor.load_pipeline('models/xgboost_model.pkl')
-predictions = predictor.predict(new_data)
-```
-
-## 🎯 Key Design Decisions
+## Key Design Decisions
 
 1. **Modularity**: Each component is independent and reusable
 2. **Configuration-driven**: YAML config for easy customization
@@ -274,14 +245,13 @@ predictions = predictor.predict(new_data)
 6. **Scalability**: Efficient processing with parallel computing
 7. **Production-ready**: Save/load functionality for deployment
 
-## 📚 Documentation
+## Documentation
 
 - **README.md**: Complete project documentation
-- **QUICKSTART.md**: 5-minute getting started guide
 - **This file**: Technical overview and architecture
 - **Code comments**: Inline documentation in all modules
 
-## 🔮 Next Steps / Extensions
+## Next Steps / Extensions
 
 Potential improvements:
 1. **Deep Learning**: Add neural network models
@@ -294,31 +264,3 @@ Potential improvements:
 8. **Feature Store**: Centralized feature management
 9. **A/B Testing**: Model comparison framework
 10. **Explainability**: SHAP values for interpretability
-
-## 💼 Production Considerations
-
-To deploy this in production:
-
-1. **Containerization**: Add Dockerfile
-2. **API Layer**: Wrap in FastAPI/Flask
-3. **Monitoring**: Add prometheus metrics
-4. **Logging**: Integrate with ELK stack
-5. **Model Registry**: Use MLflow
-6. **Feature Store**: Implement Feast
-7. **Scheduling**: Use Airflow for retraining
-8. **CI/CD**: GitHub Actions for automation
-
-## 📖 Learning Resources
-
-To understand the components better:
-
-- **Scikit-learn**: https://scikit-learn.org/
-- **XGBoost**: https://xgboost.readthedocs.io/
-- **LightGBM**: https://lightgbm.readthedocs.io/
-- **CatBoost**: https://catboost.ai/
-- **Feature Engineering**: "Feature Engineering for Machine Learning" by Alice Zheng
-- **ML Pipelines**: "Building Machine Learning Pipelines" by Hannes Hapke
-
----
-
-**Built with ❤️ for robust, scalable ML**

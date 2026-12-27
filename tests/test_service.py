@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from sklearn.linear_model import Ridge
 
 from src import train as T
+from src.drift import drift_report
 from src.pipeline import INPUTS, NUMERIC, add_features, all_features
 
 
@@ -72,3 +73,15 @@ def test_web_page_and_options(client):
     options = client.get("/options").json()
     assert options["products"]["Mouse"] == "Accessories"
     assert "North" in options["regions"]
+
+
+def test_date_split_has_no_overlap(data):
+    train, test = data
+    assert train["Order Date"].max() < test["Order Date"].min()
+
+
+def test_drift_check(data):
+    train, _ = data
+    assert max(drift_report(train, train).values()) == pytest.approx(0)
+    shifted = train.assign(Sales=train["Sales"] * 2)
+    assert drift_report(train, shifted)["Sales"] > 0.2

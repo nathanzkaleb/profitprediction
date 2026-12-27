@@ -7,7 +7,7 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
-from sklearn.model_selection import KFold, cross_validate
+from sklearn.model_selection import TimeSeriesSplit, cross_validate
 
 from src.data_ingestion import DataIngestion
 from src.pipeline import INPUTS, TARGET, all_features, sales_only
@@ -33,9 +33,15 @@ def split():
     df = ingestion.load_data()
     if not ingestion.validate_data(df):
         raise ValueError("Data validation failed")
-    train, val, test = ingestion.split_data(df)
-    # CV replaces the old validation set, so it joins the training data
-    return pd.concat([train, val]), test
+    return date_split(df)
+
+
+def date_split(df, test_share=0.2):
+    """Train on earlier orders, test on later ones. A date is never in both."""
+    df = df.assign(**{"Order Date": pd.to_datetime(df["Order Date"])})
+    df = df.sort_values("Order Date", kind="stable")
+    cutoff = df["Order Date"].iloc[int(len(df) * (1 - test_share))]
+    return df[df["Order Date"] < cutoff], df[df["Order Date"] >= cutoff]
 
 
 def scores(y, pred):
@@ -47,8 +53,10 @@ def scores(y, pred):
 def main(out="models"):
     train, test = split()
     X, y = train[INPUTS], train[TARGET]
-    cv = KFold(5, shuffle=True, random_state=42)
-    metrics = {"n_train": len(train), "n_test": len(test), "cv": {}}
+    cv = TimeSeriesSplit(5)  # each fold validates on later rows than it trains on
+    metrics = {"n_train": len(train), "n_test": len(test), "cv": {},
+               "train_end": str(train["Order Date"].max().date()),
+               "test_start": str(test["Order Date"].min().date())}
     for name, model in candidates().items():
         r = cross_validate(model, X, y, cv=cv, scoring=(
             "neg_root_mean_squared_error", "neg_mean_absolute_error", "r2"))
@@ -66,7 +74,8 @@ def main(out="models"):
     products = dict(zip(train["Product Name"], train["Category"]))
     Path(out).mkdir(exist_ok=True)
     joblib.dump({"model": model, "ranges": ranges, "products": products,
-                 "regions": sorted(train["Region"].unique())}, Path(out) / "model.joblib")
+                 "regions": sorted(train["Region"].unique()),
+                 "reference": train[INPUTS]}, Path(out) / "model.joblib")
     (Path(out) / "metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps(metrics, indent=2))
 

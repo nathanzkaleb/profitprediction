@@ -8,16 +8,17 @@ ratio lies between 5% and 30% and averages about the same for every product. Tre
 demonstration of the engineering, not as business insight.
 
 ## Results
-2,800 training rows (5-fold cross-validation) and 700 held-out test rows, seed 42.
+Split by date: 2,799 training orders (up to 2024-05-30) and 701 later test orders (from 2024-05-31).
+Models were compared with 5-fold time-series cross-validation on the training period.
 
 | Model | CV RMSE (± std) | CV MAE | CV R² |
 |---|---|---|---|
-| **Linear, Sales only (selected)** | 274.99 ± 10.51 | 183.84 | 0.700 |
-| Ridge, all features | 276.38 ± 11.02 | 186.02 | 0.697 |
-| Hist gradient boosting | 283.35 ± 13.68 | 188.21 | 0.682 |
-| Random forest | 291.12 ± 14.36 | 191.55 | 0.664 |
+| **Linear, Sales only (selected)** | 282.21 ± 12.07 | 188.28 | 0.696 |
+| Ridge, all features | 284.88 ± 12.60 | 193.56 | 0.691 |
+| Hist gradient boosting | 296.47 ± 14.64 | 196.29 | 0.665 |
+| Random forest | 299.40 ± 15.11 | 196.83 | 0.659 |
 
-**Test set (selected model): RMSE 296.26, MAE 199.30, R² 0.654.**
+**Later-period test set (selected model): RMSE 279.40, MAE 189.50, R² 0.667.**
 
 Rule: pick the simplest model within 1% of the best CV RMSE. Models used fixed hyperparameters
 (no tuning search). The extra features did not improve on Sales alone, so the served model uses
@@ -44,5 +45,14 @@ Open http://127.0.0.1:8000 for the web form, or call the API:
 
 Response: `{"predicted_profit":137.03,"warnings":[]}`. Inputs outside the training range get a warning.
 
+## Drift check
+After training, compare a CSV of new orders (same columns) with the training data:
+
+    python -m src.drift new_orders.csv
+
+It reports the population stability index for Sales, Quantity, Product Name and Region, and flags values
+above 0.2. The later-period test orders showed no drift (all below 0.02).
+
 ## Limitations
-The split is random, not time-based. There is no authentication, rate limiting or monitoring.
+The drift check is run by hand and looks only at inputs, not accuracy. There is no authentication, rate
+limiting or automatic monitoring.

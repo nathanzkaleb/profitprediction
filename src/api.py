@@ -2,10 +2,12 @@
 import datetime as dt
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -27,6 +29,17 @@ async def lifespan(app):
 
 
 app = FastAPI(title="E-commerce profit prediction", lifespan=lifespan)
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
+
+
+@app.get("/options")
+def options(request: Request):
+    b = request.app.state.bundle
+    return {"products": b["products"], "regions": b["regions"]}
 
 
 @app.get("/health")

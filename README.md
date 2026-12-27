@@ -37,6 +37,7 @@ Python 3.12.
     docker run -p 8000:8000 profit-api
 
 ## Predict
+Open http://127.0.0.1:8000 for the web form, or call the API:
 
     curl -X POST localhost:8000/predict -H 'content-type: application/json' \
       -d '{"order_date":"2024-05-01","product_name":"Mouse","category":"Accessories","region":"North","quantity":2,"sales":800}'

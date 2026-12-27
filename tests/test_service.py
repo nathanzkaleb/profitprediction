@@ -65,3 +65,10 @@ def test_predict(client):
     {"category": "Office"}, {"order_date": "nope"}, {"Profit": 10}])
 def test_rejects_bad_input(client, change):
     assert client.post("/predict", json={**ORDER, **change}).status_code == 422
+
+
+def test_web_page_and_options(client):
+    assert "Order profit estimator" in client.get("/").text
+    options = client.get("/options").json()
+    assert options["products"]["Mouse"] == "Accessories"
+    assert "North" in options["regions"]

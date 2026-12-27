@@ -71,3 +71,4 @@ htmlcov/
 .coverage
 .pytest_cache/
 models/metrics.json
+.venv/
